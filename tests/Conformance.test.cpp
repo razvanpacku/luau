@@ -26,6 +26,7 @@
 #include "BufferCage.h"
 #include "ConformanceIrHooks.h"
 
+
 #include <cstdlib>
 #include <fstream>
 #include <string>
@@ -77,6 +78,9 @@ LUAU_FASTFLAG(LuauBufferCage)
 LUAU_FASTFLAG(LuauExportValueSyntax)
 LUAU_FASTFLAG(LuauExperimentalWhileLocalSyntax)
 LUAU_FASTFLAG(LuauCoroWrapFinalizeClear)
+LUAU_FASTFLAG(LuauMathAvg)
+LUAU_FASTFLAG(LuauCompileMathAvg)
+LUAU_FASTFLAG(LuauTypeCheckerMathAvg)
 
 #ifndef LUAU_CONFORMANCE_SOURCE_DIR
 // Walks up from the current directory looking for the Client folder,
@@ -1406,7 +1410,12 @@ TEST_CASE("BufferCageFirstFitSplitsFreeRange")
 #endif
 
 TEST_CASE("Math")
-{
+{    
+    ScopedFastFlag mathAvg[] = {
+        {FFlag::LuauMathAvg, true},
+        {FFlag::LuauCompileMathAvg, true},
+    };
+    
     runConformance("math.luau");
 }
 
@@ -2258,6 +2267,12 @@ static void populateRTTI(lua_State* L, Luau::TypeId type)
 
 TEST_CASE("Types")
 {
+    ScopedFastFlag mathAvg[] = {
+        {FFlag::LuauMathAvg, true},
+        {FFlag::LuauCompileMathAvg, true},
+        {FFlag::LuauTypeCheckerMathAvg, true},
+    };
+
     runConformance(
         "types.luau",
         [](lua_State* L)
