@@ -34,6 +34,7 @@ LUAU_FASTFLAG(DebugLuauTryCatchSyntax)
 LUAU_FASTFLAG(LuauCompileConstantRecordFix)
 LUAU_FASTFLAG(LuauCompileConstantModelIife)
 LUAU_FASTFLAG(LuauCompileTableFoldConditionLocals)
+LUAU_FASTFLAG(LuauCompileMathAvg)
 
 using namespace Luau;
 
@@ -10474,6 +10475,8 @@ RETURN R1 -1
 
 TEST_CASE("BuiltinFolding")
 {
+    ScopedFastFlag mathAvg{FFlag::LuauCompileMathAvg, true};
+
     CHECK_EQ(
         "\n" + compileFunction(
                    R"(
@@ -10536,7 +10539,8 @@ return
     math.isinf(math.huge),
     math.isinf(-4),
     math.isfinite(42),
-    math.isfinite(-math.huge)
+    math.isfinite(-math.huge),
+    math.avg(1, 2, 3)
 )",
                    0,
                    2
@@ -10601,7 +10605,8 @@ LOADB R55 1
 LOADB R56 0
 LOADB R57 1
 LOADB R58 0
-RETURN R0 59
+LOADN R59 2
+RETURN R0 60
 )"
     );
 }
